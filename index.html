@@ -1,5 +1,18 @@
 <!DOCTYPE html>
 <html>
+<body>
+
+<p>
+  <button id="startBtn">Start</button>
+  <button id="pauseBtn">Pause</button>
+  <button id="resetBtn">Reset</button>
+  <label>Speed: <input type="range" id="speed" min="1" max="5" value="1"></label>
+</p>
+
+<div id="container">
+  <div id="animate"></div>
+</div>
+
 <style>
 #container {
   width: 400px;
@@ -14,31 +27,71 @@
   background-color: red;
 }
 </style>
-<body>
 
-<p><button onclick="myMove()">Click Me</button></p> 
-
-<div id ="container">
-  <div id ="animate"></div>
-</div>
 
 <script>
-let id = null;
-function myMove() {
-  const elem = document.getElementById("animate");   
-  let pos = 0;
-  clearInterval(id);
-  id = setInterval(frame, 5);
-  function frame() {
-    if (pos == 350) {
-      clearInterval(id);
-    } else {
-      pos++; 
-      elem.style.top = pos + "px"; 
-      elem.style.left = pos + "px"; 
-    }
-  }
+const elem = document.getElementById("animate");
+const MAX = 350;
+let x = 0, y = 0;
+let dx = 2, dy = 3;
+let animId = null;
+
+const colors = ["red", "green", "purple", "orange", "deeppink"];
+function changeColor() {
+  elem.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
 }
+
+const speedSlider = document.getElementById("speed");
+
+function frame() {
+  const speed = Number(speedSlider.value);
+  x += dx * speed;
+  y += dy * speed;
+
+  if (x <= 0 || x >= MAX) {
+    dx = -dx;
+    x = Math.max(0, Math.min(x, MAX));
+    changeColor();
+  }
+  
+  if (y <= 0 || y >= MAX) {
+    dy = -dy;
+    y = Math.max(0, Math.min(y, MAX));
+    changeColor();
+  }
+
+  elem.style.left = x + "px";
+  elem.style.top = y + "px";
+  animId = requestAnimationFrame(frame);
+}
+
+
+let running = false;
+
+function start() {
+  if (running) return;     // guard: don't start a second loop
+  running = true;
+  animId = requestAnimationFrame(frame);
+}
+
+function pause() {
+  running = false;
+  cancelAnimationFrame(animId);
+}
+
+function reset() {
+  pause();
+  x = 0; y = 0;
+  dx = 2; dy = 3;
+  elem.style.left = "0px";
+  elem.style.top = "0px";
+  elem.style.backgroundColor = "red";
+}
+
+document.getElementById("startBtn").addEventListener("click", start);
+document.getElementById("pauseBtn").addEventListener("click", pause);
+document.getElementById("resetBtn").addEventListener("click", reset);
+
 </script>
 
 </body>
